@@ -119,7 +119,8 @@ async function loadProfile(user){
 function setTab(tab){
  state.tab=tab;
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
- ['catalog','players','templates','adminTabPanel'].forEach(id=>$(id).classList.toggle('hidden',id!==(tab==='admin'?'adminTabPanel':tab+'Tab')));
+ const panels={catalog:'catalogTab',players:'playersTab',templates:'templatesTab',admin:'adminTabPanel'};
+ Object.entries(panels).forEach(([key,id])=>$(id).classList.toggle('hidden',key!==tab));
 }
 function ownedFor(playerId,cardId){return state.ownership.find(o=>o.player_id===playerId&&o.card_id===cardId&&o.has_card===true);}
 function activePlayer(){return state.admin?state.selectedPlayer:state.profile?.player_id;}
