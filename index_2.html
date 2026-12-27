@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d18">
+<title>МД.ЛАБЫ — каталог карточек</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#100d18;--panel:#191424;--panel2:#211a30;--line:#352a49;--text:#f4efff;--muted:#a99dbb;--purple:#a879ff;--purple2:#7947d8;--danger:#ff6b85;--ok:#70d6a0;--shadow:0 12px 35px #0005}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#2a1940 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--text);padding:10px 14px}button:hover{border-color:var(--purple)}button.primary{background:linear-gradient(135deg,var(--purple2),#9a64ef);border:0;font-weight:700}button.danger{color:#ff9aaa;border-color:#713548}button:disabled{opacity:.5;cursor:not-allowed}
+input,textarea,select{width:100%;background:#100d18;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 12px;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--purple)}textarea{min-height:90px;resize:vertical}label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}
+.wrap{max-width:1180px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#9c6bff,#4d2a88);display:grid;place-items:center;font-size:23px;box-shadow:var(--shadow)}h1{font-size:22px;margin:0;letter-spacing:.04em}.sub{color:var(--muted);font-size:13px}.userbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.panel{background:#191424eF;border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}.hidden{display:none!important}.auth{max-width:420px;margin:8vh auto}.auth h2{margin:0 0 5px}.muted{color:var(--muted)}.error{color:#ff9aaa;background:#401d2b;padding:10px 12px;border-radius:10px;margin-top:12px}.success{color:#9df0bd;background:#173728;padding:10px 12px;border-radius:10px;margin-top:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button.active,.toggle button.active{background:#39245a;border-color:var(--purple);color:#fff}.toolbar{display:grid;grid-template-columns:minmax(180px,1fr) 180px 180px auto;gap:10px;margin-bottom:14px}.toggle{display:flex;gap:5px}.toggle button{white-space:nowrap}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 14px}.sectionhead h2{font-size:19px;margin:0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.card{background:linear-gradient(155deg,#211a30,#171220);border:1px solid var(--line);border-radius:15px;padding:15px;min-width:0}.cardtop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.emoji{font-size:27px}.card h3{margin:8px 0 5px;font-size:16px;overflow-wrap:anywhere}.desc{color:var(--muted);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.pills{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.pill{font-size:11px;color:#d9c8ff;background:#392650;border:1px solid #553a75;border-radius:30px;padding:3px 8px}.owned{display:flex;align-items:center;gap:8px;margin-top:12px;color:#c9b9e2;font-size:13px}.owned input{width:18px;height:18px;accent-color:var(--purple)}.list{display:flex;flex-direction:column;gap:7px}.list .card{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 13px}.list .card h3{margin:0}.list .card .pills{margin:4px 0}.list .card .owned{margin:0;white-space:nowrap}.list .desc{display:none}.empty{padding:35px 15px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.formgrid .full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.itemrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.itemrow:last-child{border-bottom:0}.small{font-size:12px}.modalback{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:15px;z-index:5}.modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}.modal h2{margin:0 0 10px}.checklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:7px;max-height:230px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:10px}.checkrow{display:flex;align-items:center;gap:7px;font-size:13px}.checkrow input{width:16px}.foot{color:var(--muted);font-size:12px;text-align:center;margin:24px 0}.status{font-size:12px;color:var(--muted)}@media(max-width:700px){.wrap{padding:14px}.top{align-items:flex-start;flex-direction:column}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px}.card{padding:12px}.list .card{grid-template-columns:32px minmax(0,1fr);}.list .card .owned{grid-column:2}.formgrid{grid-template-columns:1fr}.formgrid .full{grid-column:auto}.sectionhead{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><div class="logo">✦</div><div><h1>МД.ЛАБЫ</h1><div class="sub">Каталог усилительных карточек</div></div></div>
+ <div class="userbar hidden" id="userbar"><span id="who" class="muted"></span><button id="refreshBtn">↻ Обновить</button><button id="logoutBtn">Выйти</button></div>
+</header>
+<section id="authView" class="panel auth">
+ <h2>Вход в лабораторию</h2><p class="muted">Войди в аккаунт участника или администратора.</p>
+ <form id="loginForm">
+  <label for="email">Электронная почта</label><input id="email" type="email" autocomplete="username" required>
+  <label for="password">Пароль</label><input id="password" type="password" autocomplete="current-password" required>
+  <div class="actions"><button class="primary" type="submit">Войти</button></div>
+ </form>
+ <p class="muted small">Регистрация закрыта. Аккаунты создаются администраторами через Supabase Dashboard.</p><div id="authMsg"></div>
+</section>
+<main id="appView" class="hidden">
+ <div class="panel">
+  <div class="sectionhead"><div><h2 id="welcome">Каталог</h2><div class="sub" id="playerInfo">Загрузка профиля…</div></div><span class="status" id="syncStatus">Синхронизация каждые 10 секунд</span></div>
+  <div class="tabs" id="tabs">
+   <button class="active" data-tab="catalog">Карточки</button><button data-tab="players">Игроки</button><button data-tab="templates">Шаблоны</button><button data-tab="admin" id="adminTab" class="hidden">Управление</button>
+  </div>
+  <section id="catalogTab">
+   <div class="toolbar">
+    <input id="search" placeholder="Поиск по названию и описанию">
+    <select id="category"><option value="">Все категории</option><option>Wards</option><option>Twisted</option><option>Utility</option><option>Hearts</option><option>Toons</option><option>Misc</option></select>
+    <select id="rarity"><option value="">Любая редкость</option><option value="обычная">Обычная</option><option value="редкая">Редкая</option><option value="легендарная">Легендарная</option></select>
+    <div class="toggle"><button class="active" id="tileMode">Плитки</button><button id="listMode">Список</button></div>
+   </div>
+   <div id="playerPickerWrap" class="hidden" style="max-width:320px;margin-bottom:14px"><label for="playerPicker">Показать владение игрока</label><select id="playerPicker"></select></div>
+   <div id="cardsArea" class="grid"></div>
+  </section>
+  <section id="playersTab" class="hidden"><div class="sectionhead"><h2>Игроки</h2><button class="primary adminOnly hidden" id="addPlayerBtn">＋ Добавить игрока</button></div><div id="playersArea"></div></section>
+  <section id="templatesTab" class="hidden"><div class="sectionhead"><h2>Шаблоны карточек</h2><button class="primary adminOnly hidden" id="addTemplateBtn">＋ Создать шаблон</button></div><div id="templatesArea"></div></section>
+  <section id="adminTabPanel" class="hidden">
+   <div class="sectionhead"><h2>Управление каталогом</h2><button class="primary" id="addCardBtn">＋ Добавить карточку</button></div>
+   <div class="panel"><h3>Карточки</h3><div id="adminCards"></div></div>
+   <div class="panel"><h3>Аккаунты участников</h3><p class="muted small">Здесь можно назначать игрока и менять роль существующим профилям. Создание Auth-аккаунтов выполняется в Supabase Dashboard.</p><div id="profilesArea"></div></div>
+  </section>
+ </div>
+</main>
+<div class="foot">МД.ЛАБЫ · Данные хранятся в Supabase</div>
+</div>
+<div id="modalRoot"></div>
+<script>
+(() => {
+'use strict';
+const SUPABASE_URL = 'https://uebjzuagikemfrpjabod.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_LAm0F6Umpg6ZRWm3-RXcmQ_3SBRgCb_';
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+const $ = id => document.getElementById(id);
+const state = {user:null, profile:null, admin:false, players:[], cards:[], ownership:[], templates:[], templateCards:[], profiles:[], view:'tiles', tab:'catalog', selectedPlayer:null, timer:null, busy:false};
+const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const msg = (target, text, ok=false) => { $(target).innerHTML = `<div class="${ok?'success':'error'}">${esc(text)}</div>`; };
+const clearMsg = target => { $(target).textContent=''; };
+function fail(error){ console.error(error); return error?.message || 'Неизвестная ошибка Supabase'; }
+async function query(table, method='select', payload=null, opts={}) {
+ let q = client.from(table);
+ if(method==='select') q=q.select(opts.columns || '*');
+ if(method==='insert') q=q.insert(payload).select();
+ if(method==='update') q=q.update(payload);
+ if(method==='delete') q=q.delete();
+ if(opts.eq) for(const [k,v] of Object.entries(opts.eq)) q=q.eq(k,v);
+ if(opts.order) q=q.order(opts.order,{ascending:opts.ascending!==false});
+ if(opts.single) q=q.single();
+ const {data,error}=await q;
+ if(error) throw error;
+ return data;
+}
+async function loadData(){
+ if(state.busy) return; state.busy=true;
+ try{
+  const [players,cards,ownership,templates,templateCards] = await Promise.all([
+   query('players','select',null,{order:'name'}),
+   query('cards','select',null,{order:'name'}),
+   query('ownership'),
+   query('templates','select',null,{order:'name'}),
+   query('template_cards')
+  ]);
+  state.players=players||[]; state.cards=cards||[]; state.ownership=ownership||[]; state.templates=templates||[]; state.templateCards=templateCards||[];
+  if(state.admin) state.profiles=await query('profiles','select',null,{order:'username'});
+  renderAll(); $('syncStatus').textContent='Обновлено: '+new Date().toLocaleTimeString('ru-RU');
+ }catch(e){ $('syncStatus').textContent='Ошибка обновления: '+fail(e); console.error(e); }
+ finally{state.busy=false;}
+}
+async function loadProfile(user){
+ state.user=user;
+ const profile=await query('profiles','select',null,{eq:{user_id:user.id},single:true});
+ state.profile=profile; state.admin=profile?.role==='admin';
+ if(!profile) throw new Error('Для аккаунта не найден профиль в таблице profiles. Попроси администратора создать профиль.');
+ if(!state.admin && !profile.player_id) $('playerInfo').textContent='Аккаунт пока не привязан к игроку. Обратись к администратору.';
+ state.selectedPlayer=state.admin?(state.players[0]?.id||null):profile.player_id;
+ $('who').textContent=(profile.username||user.email)+(state.admin?' · Администратор':' · Участник');
+ $('userbar').classList.remove('hidden'); $('authView').classList.add('hidden'); $('appView').classList.remove('hidden');
+ $('adminTab').classList.toggle('hidden',!state.admin);
+ document.querySelectorAll('.adminOnly').forEach(el=>el.classList.toggle('hidden',!state.admin));
+ await loadData();
+ if(state.timer) clearInterval(state.timer);
+ state.timer=setInterval(loadData,10000);
+}
+function setTab(tab){
+ state.tab=tab;
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ ['catalog','players','templates','adminTabPanel'].forEach(id=>$(id).classList.toggle('hidden',id!==(tab==='admin'?'adminTabPanel':tab+'Tab')));
+}
+function ownedFor(playerId,cardId){return state.ownership.find(o=>o.player_id===playerId&&o.card_id===cardId&&o.has_card===true);}
+function activePlayer(){return state.admin?state.selectedPlayer:state.profile?.player_id;}
+function renderCatalog(){
+ const term=$('search').value.trim().toLocaleLowerCase('ru');
+ const category=$('category').value, rarity=$('rarity').value;
+ const playerId=activePlayer();
+ const list=state.cards.filter(c=>(!term||(c.name+' '+c.description).toLocaleLowerCase('ru').includes(term))&&(!category||c.type===category)&&(!rarity||c.rarity===rarity));
+ const area=$('cardsArea'); area.className=state.view==='tiles'?'grid':'list';
+ if(!list.length){area.innerHTML='<div class="empty">Карточек пока нет или ничего не найдено.</div>';return;}
+ area.innerHTML=list.map(c=>{
+  const own=playerId?ownedFor(playerId,c.id):false;
+  return `<article class="card"><div class="cardtop"><span class="emoji">${esc(c.emoji||'🃏')}</span><span class="pill">${esc(c.rarity)}</span></div><div><h3>${esc(c.name)}</h3><div class="desc">${esc(c.description)}</div><div class="pills"><span class="pill">${esc(c.type)}</span></div></div><label class="owned"><input type="checkbox" data-own="${esc(c.id)}" ${own?'checked':''} ${(!playerId?'disabled':'')}> Есть у игрока</label></article>`;
+ }).join('');
+ area.querySelectorAll('[data-own]').forEach(el=>el.addEventListener('change',()=>toggleOwnership(el.dataset.own,el.checked,el)));
+ $('playerPickerWrap').classList.toggle('hidden',!state.admin);
+ if(state.admin){$('playerPicker').innerHTML=state.players.map(p=>`<option value="${esc(p.id)}" ${p.id===state.selectedPlayer?'selected':''}>${esc(p.name)}</option>`).join('');}
+ $('playerInfo').textContent=state.admin?(state.players.find(p=>p.id===playerId)?.name||'Выбери игрока для отметок'):(state.players.find(p=>p.id===playerId)?.name||'Игрок не назначен');
+}
+async function toggleOwnership(cardId,hasCard,control){
+ const playerId=activePlayer(); if(!playerId){control.checked=!hasCard;alert('Аккаунт не привязан к игроку.');return;}
+ control.disabled=true;
+ try{
+  const existing=state.ownership.find(o=>o.player_id===playerId&&o.card_id===cardId);
+  if(existing) await query('ownership','update',{has_card:hasCard,updated_at:new Date().toISOString()},{eq:{id:existing.id}});
+  else await query('ownership','insert',{player_id:playerId,card_id:cardId,has_card:hasCard});
+  await loadData();
+ }catch(e){control.checked=!hasCard;alert('Не удалось сохранить отметку: '+fail(e));}
+ finally{control.disabled=false;}
+}
+function renderPlayers(){
+ $('playersArea').innerHTML=state.players.length?state.players.map(p=>`<div class="itemrow"><div><b>${esc(p.name)}</b><div class="muted small">${state.ownership.filter(o=>o.player_id===p.id&&o.has_card).length} карточек отмечено</div></div>${state.admin?`<div class="actions"><button data-edit-player="${esc(p.id)}">Изменить</button><button class="danger" data-del-player="${esc(p.id)}">Удалить</button></div>`:''}</div>`).join(''):'<div class="empty">Игроков пока нет.</div>';
+ $('playersArea').querySelectorAll('[data-edit-player]').forEach(b=>b.onclick=()=>playerModal(state.players.find(p=>p.id===b.dataset.editPlayer)));
+ $('playersArea').querySelectorAll('[data-del-player]').forEach(b=>b.onclick=()=>deletePlayer(b.dataset.delPlayer));
+}
+function renderTemplates(){
+ $('templatesArea').innerHTML=state.templates.length?state.templates.map(t=>{
+  const ids=state.templateCards.filter(x=>x.template_id===t.id).map(x=>x.card_id);
+  const names=ids.map(id=>state.cards.find(c=>c.id===id)?.name).filter(Boolean);
+  return `<div class="card" style="margin-bottom:10px"><div class="sectionhead"><div><h3>${esc(t.name)}</h3><div class="desc">${esc(t.description)}</div></div>${state.admin?`<div class="actions"><button data-edit-template="${esc(t.id)}">Изменить</button><button class="danger" data-del-template="${esc(t.id)}">Удалить</button></div>`:''}</div><div class="pills">${names.length?names.map(n=>`<span class="pill">${esc(n)}</span>`).join(''):'<span class="muted small">Карточки не выбраны</span>'}</div></div>`;
+ }).join(''):'<div class="empty">Шаблонов пока нет.</div>';
+ $('templatesArea').querySelectorAll('[data-edit-template]').forEach(b=>b.onclick=()=>templateModal(state.templates.find(t=>t.id===b.dataset.editTemplate)));
+ $('templatesArea').querySelectorAll('[data-del-template]').forEach(b=>b.onclick=()=>deleteTemplate(b.dataset.delTemplate));
+}
+function renderAdmin(){
+ $('adminCards').innerHTML=state.cards.length?state.cards.map(c=>`<div class="itemrow"><div><b>${esc(c.emoji)} ${esc(c.name)}</b><div class="muted small">${esc(c.type)} · ${esc(c.rarity)}</div></div><div class="actions"><button data-edit-card="${esc(c.id)}">Изменить</button><button class="danger" data-del-card="${esc(c.id)}">Удалить</button></div></div>`).join(''):'<div class="empty">Карточек пока нет.</div>';
+ $('adminCards').querySelectorAll('[data-edit-card]').forEach(b=>b.onclick=()=>cardModal(state.cards.find(c=>c.id===b.dataset.editCard)));
+ $('adminCards').querySelectorAll('[data-del-card]').forEach(b=>b.onclick=()=>deleteCard(b.dataset.delCard));
+ $('profilesArea').innerHTML=state.profiles.length?state.profiles.map(p=>`<div class="itemrow"><div style="min-width:0"><b>${esc(p.username)}</b><div class="muted small">${esc(p.user_id)}</div></div><div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end"><select data-role="${esc(p.user_id)}" style="width:auto"><option value="participant" ${p.role==='participant'?'selected':''}>Участник</option><option value="admin" ${p.role==='admin'?'selected':''}>Администратор</option></select><select data-player="${esc(p.user_id)}" style="width:auto;max-width:160px"><option value="">Без игрока</option>${state.players.map(pl=>`<option value="${esc(pl.id)}" ${p.player_id===pl.id?'selected':''}>${esc(pl.name)}</option>`).join('')}</select><button data-save-profile="${esc(p.user_id)}">Сохранить</button></div></div>`).join(''):'<div class="empty">Профили недоступны или ещё не созданы.</div>';
+ $('profilesArea').querySelectorAll('[data-save-profile]').forEach(b=>b.onclick=()=>saveProfile(b.dataset.saveProfile));
+}
+function renderAll(){renderCatalog();renderPlayers();renderTemplates();if(state.admin)renderAdmin();}
+function modal(content){$('modalRoot').innerHTML=`<div class="modalback" id="modalBack"><div class="modal">${content}</div></div>`;$('modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')closeModal();});}
+function closeModal(){$('modalRoot').innerHTML='';}
+function playerModal(p=null){
+ modal(`<h2>${p?'Изменить игрока':'Новый игрок'}</h2><form id="playerForm"><label>Обращение игрока</label><input id="playerName" required maxlength="80" value="${esc(p?.name||'')}"><div class="actions"><button class="primary">Сохранить</button><button type="button" id="cancelModal">Отмена</button></div></form>`);
+ $('cancelModal').onclick=closeModal;$('playerForm').onsubmit=async e=>{e.preventDefault();try{const name=$('playerName').value.trim();if(p)await query('players','update',{name},{eq:{id:p.id}});else await query('players','insert',{name});closeModal();await loadData();}catch(err){alert(fail(err));}};
+}
+function cardModal(c=null){
+ modal(`<h2>${c?'Изменить карточку':'Новая карточка'}</h2><form id="cardForm"><div class="formgrid"><div><label>Название</label><input id="cName" required maxlength="120" value="${esc(c?.name||'')}"></div><div><label>Эмодзи</label><input id="cEmoji" maxlength="12" value="${esc(c?.emoji||'🃏')}"></div><div><label>Категория</label><select id="cType">${['Wards','Twisted','Utility','Hearts','Toons','Misc'].map(x=>`<option ${c?.type===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Редкость</label><select id="cRarity">${['обычная','редкая','легендарная'].map(x=>`<option ${c?.rarity===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="full"><label>Описание</label><textarea id="cDesc">${esc(c?.description||'')}</textarea></div></div><div class="actions"><button class="primary">Сохранить</button><button type="button" id="cancelModal">Отмена</button></div></form>`);
+ $('cancelModal').onclick=closeModal;$('cardForm').onsubmit=async e=>{e.preventDefault();const data={name:$('cName').value.trim(),emoji:$('cEmoji').value.trim()||'🃏',type:$('cType').value,rarity:$('cRarity').value,description:$('cDesc').value};try{if(c)await query('cards','update',data,{eq:{id:c.id}});else await query('cards','insert',data);closeModal();await loadData();}catch(err){alert('Не удалось сохранить карточку: '+fail(err));}};
+}
+function templateModal(t=null){
+ const selected=new Set(t?state.templateCards.filter(x=>x.template_id===t.id).map(x=>x.card_id):[]);
+ modal(`<h2>${t?'Изменить шаблон':'Новый шаблон'}</h2><form id="templateForm"><label>Название</label><input id="tName" required maxlength="120" value="${esc(t?.name||'')}"><label>Описание</label><textarea id="tDesc">${esc(t?.description||'')}</textarea><label>Карточки в шаблоне</label><div class="checklist">${state.cards.map(c=>`<label class="checkrow"><input type="checkbox" value="${esc(c.id)}" ${selected.has(c.id)?'checked':''}> ${esc(c.emoji)} ${esc(c.name)}</label>`).join('')||'<span class="muted">Сначала добавь карточки в каталог.</span>'}</div><div class="actions"><button class="primary">Сохранить шаблон</button><button type="button" id="cancelModal">Отмена</button></div></form>`);
+ $('cancelModal').onclick=closeModal;$('templateForm').onsubmit=async e=>{e.preventDefault();const ids=[...$('templateForm').querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value);try{let id=t?.id;if(t)await query('templates','update',{name:$('tName').value.trim(),description:$('tDesc').value},{eq:{id}});else{const row=await query('templates','insert',{name:$('tName').value.trim(),description:$('tDesc').value},{single:true});id=row.id;}if(t)await query('template_cards','delete',null,{eq:{template_id:id}});if(ids.length)await query('template_cards','insert',ids.map(card_id=>({template_id:id,card_id})));closeModal();await loadData();}catch(err){alert('Не удалось сохранить шаблон: '+fail(err));}};
+}
+async function deletePlayer(id){if(!confirm('Удалить игрока? Связанные записи могут быть защищены ограничениями базы.'))return;try{await query('players','delete',null,{eq:{id}});await loadData();}catch(e){alert(fail(e));}}
+async function deleteCard(id){if(!confirm('Удалить карточку? Связанные отметки и шаблоны могут запретить удаление.'))return;try{await query('cards','delete',null,{eq:{id}});await loadData();}catch(e){alert(fail(e));}}
+async function deleteTemplate(id){if(!confirm('Удалить шаблон?'))return;try{await query('template_cards','delete',null,{eq:{template_id:id}});await query('templates','delete',null,{eq:{id}});await loadData();}catch(e){alert(fail(e));}}
+async function saveProfile(userId){
+ const role=document.querySelector(`[data-role="${CSS.escape(userId)}"]`).value;
+ const player_id=document.querySelector(`[data-player="${CSS.escape(userId)}"]`).value||null;
+ try{await query('profiles','update',{role,player_id},{eq:{user_id:userId}});await loadData();alert('Профиль обновлён.');}catch(e){alert('Не удалось изменить профиль: '+fail(e));}
+}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();clearMsg('authMsg');const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){msg('authMsg',fail(error));return;}try{await loadProfile(data.user);}catch(err){await client.auth.signOut();msg('authMsg',fail(err));}});
+$('logoutBtn').onclick=async()=>{if(state.timer)clearInterval(state.timer);await client.auth.signOut();state.user=null;state.profile=null;state.admin=false;$('userbar').classList.add('hidden');$('appView').classList.add('hidden');$('authView').classList.remove('hidden');};
+$('refreshBtn').onclick=loadData;
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;if(b.dataset.tab==='admin'&&!state.admin)return;setTab(b.dataset.tab);});
+$('search').addEventListener('input',renderCatalog);$('category').addEventListener('change',renderCatalog);$('rarity').addEventListener('change',renderCatalog);
+$('tileMode').onclick=()=>{state.view='tiles';$('tileMode').classList.add('active');$('listMode').classList.remove('active');renderCatalog();};
+$('listMode').onclick=()=>{state.view='list';$('listMode').classList.add('active');$('tileMode').classList.remove('active');renderCatalog();};
+$('playerPicker').onchange=e=>{state.selectedPlayer=e.target.value||null;renderCatalog();};
+$('addCardBtn').onclick=()=>cardModal();$('addPlayerBtn').onclick=()=>playerModal();$('addTemplateBtn').onclick=()=>templateModal();
+client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){if(state.timer)clearInterval(state.timer);} });
+(async()=>{const {data:{session}}=await client.auth.getSession();if(session?.user){try{await loadProfile(session.user);}catch(e){msg('authMsg',fail(e));}}})();
+})();
+</script>
+</body>
+</html>
