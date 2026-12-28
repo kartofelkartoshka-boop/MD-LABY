@@ -33,6 +33,38 @@ input,textarea,select{width:100%;background:#100d18;border:1px solid var(--line)
 .list .card-entry .cardtop{justify-content:flex-start;align-items:center}
 @media(max-width:480px){.translations{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.translation{padding-right:7px}.translation-ru{padding-left:7px;padding-right:0}.translation .desc{font-size:11px}}
 
+
+/* Выравнивание карточек и читаемый режим списка */
+.grid{grid-auto-rows:1fr;align-items:stretch}
+.card-entry{height:100%;display:flex;min-width:0}
+.card-entry>.card{height:100%;width:100%;display:flex;flex-direction:column}
+.card-entry .translations{flex:1;align-content:start}
+.card-entry .card-price{margin-top:auto}
+.card-entry .owned{margin-top:12px}
+.list{gap:10px}
+.list .card-entry{height:auto}
+.list .card-entry>.card{height:auto;display:block;padding:15px 18px}
+.list .card-entry .translation .desc{font-size:14px;line-height:1.6}
+.list .card-entry .language{font-size:11px}
+.list .card-entry .card h3{font-size:18px;margin:7px 0}
+.list .card-entry .card-price{text-align:left;font-size:15px;padding-top:12px}
+.list .card-entry .owned{font-size:14px}
+.template-panel{background:linear-gradient(155deg,#211a30,#171220);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.claim-list{display:flex;flex-direction:column;gap:8px}
+.claim-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#100d1880}
+.claim-card-info{min-width:0;flex:1}
+.claim-desc{font-size:13px;margin-top:4px}
+.claim-action{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.claim-status{font-size:12px;padding:5px 9px;border-radius:20px;white-space:normal}
+.claim-status.mine{color:#9df0bd;background:#173728}
+.claim-status.taken{color:#ffcf91;background:#3d2b19}
+.template-picker-head{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.template-filters{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px;margin:10px 0}
+.template-checkrow{align-items:flex-start}
+.template-checkrow span{min-width:0;overflow-wrap:anywhere}
+.template-checkrow small{display:block;color:var(--muted);font-size:11px}
+@media(max-width:700px){.template-filters{grid-template-columns:1fr 1fr}.template-filters input{grid-column:1/-1}.claim-row{align-items:flex-start;flex-direction:column}.claim-action{justify-content:flex-start}.list .card-entry .translation .desc{font-size:14px}}
+
 </style>
 </head>
 <body>
@@ -87,7 +119,7 @@ const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_K
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
 const $ = id => document.getElementById(id);
-const state = {user:null, profile:null, admin:false, players:[], cards:[], ownership:[], templates:[], templateCards:[], profiles:[], view:'tiles', tab:'catalog', selectedPlayer:null, timer:null, busy:false};
+const state = {user:null, profile:null, admin:false, players:[], cards:[], ownership:[], templates:[], templateCards:[], profiles:[], templateClaims:[], claimsReady:false, view:'tiles', tab:'catalog', selectedPlayer:null, timer:null, busy:false};
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const msg = (target, text, ok=false) => { $(target).innerHTML = `<div class="${ok?'success':'error'}">${esc(text)}</div>`; };
 const clearMsg = target => { $(target).textContent=''; };
@@ -99,6 +131,7 @@ async function query(table, method='select', payload=null, opts={}) {
  if(method==='update') q=q.update(payload);
  if(method==='delete') q=q.delete();
  if(opts.eq) for(const [k,v] of Object.entries(opts.eq)) q=q.eq(k,v);
+ if(opts.in) for(const [k,v] of Object.entries(opts.in)) q=q.in(k,v);
  if(opts.order) q=q.order(opts.order,{ascending:opts.ascending!==false});
  if(opts.single) q=q.single();
  const {data,error}=await q;
@@ -116,6 +149,7 @@ async function loadData(){
    query('template_cards')
   ]);
   state.players=players||[]; state.cards=cards||[]; state.ownership=ownership||[]; state.templates=templates||[]; state.templateCards=templateCards||[];
+  try{state.templateClaims=await query('template_claims');state.claimsReady=true;}catch(claimErr){state.templateClaims=[];state.claimsReady=false;console.warn('Таблица template_claims ещё не настроена:',claimErr.message);}
   if(state.admin) state.profiles=await query('profiles','select',null,{order:'username'});
   renderAll(); $('syncStatus').textContent='Обновлено: '+new Date().toLocaleTimeString('ru-RU');
  }catch(e){ $('syncStatus').textContent='Ошибка обновления: '+fail(e); console.error(e); }
@@ -185,13 +219,43 @@ function renderPlayers(){
  $('playersArea').querySelectorAll('[data-del-player]').forEach(b=>b.onclick=()=>deletePlayer(b.dataset.delPlayer));
 }
 function renderTemplates(){
+ if(!state.claimsReady){
+  $('templatesArea').innerHTML='<div class="error">Для распределения карточек нужно сначала выполнить SQL-настройку бронирования в Supabase. После этого обнови сайт.</div>';
+  return;
+ }
  $('templatesArea').innerHTML=state.templates.length?state.templates.map(t=>{
   const ids=state.templateCards.filter(x=>x.template_id===t.id).map(x=>x.card_id);
-  const names=ids.map(id=>state.cards.find(c=>c.id===id)?.name).filter(Boolean);
-  return `<div class="card" style="margin-bottom:10px"><div class="sectionhead"><div><h3>${esc(t.name)}</h3><div class="desc">${esc(t.description)}</div></div>${state.admin?`<div class="actions"><button data-edit-template="${esc(t.id)}">Изменить</button><button class="danger" data-del-template="${esc(t.id)}">Удалить</button></div>`:''}</div><div class="pills">${names.length?names.map(n=>`<span class="pill">${esc(n)}</span>`).join(''):'<span class="muted small">Карточки не выбраны</span>'}</div></div>`;
+  const rows=ids.map(id=>state.cards.find(c=>c.id===id)).filter(Boolean);
+  const claimed=rows.map(c=>{
+   const claim=state.templateClaims.find(x=>x.template_id===t.id&&x.card_id===c.id);
+   const player=claim?state.players.find(p=>p.id===claim.player_id):null;
+   const mine=claim?.user_id===state.user?.id;
+   const mySameType=state.templateClaims.some(x=>x.template_id===t.id&&x.user_id===state.user?.id&&state.cards.find(z=>z.id===x.card_id)?.type===c.type);
+   return `<div class="claim-row"><div class="claim-card-info"><b>${esc(c.emoji||'🃏')} ${esc(c.name)}</b><div class="muted small">${esc(c.type)} · ${esc(c.rarity)}</div><div class="desc claim-desc">${esc(c.russian_description||c.description||'Описание не добавлено.')}</div></div><div class="claim-action">${claim?`<span class="claim-status ${mine?'mine':'taken'}">${mine?'Забрал(а) ты':`Забрал(а): ${esc(player?.name||'Участник')}`}</span>${mine?`<button class="danger" data-release="${esc(t.id)}" data-card="${esc(c.id)}">Отменить</button>`:''}`:`<button class="primary" data-claim="${esc(t.id)}" data-card="${esc(c.id)}" ${myClaimsCount(t.id)>=4||mySameType?'disabled':''} title="${mySameType?'Ты уже выбрал карточку этой категории':myClaimsCount(t.id)>=4?'Лимит — 4 карточки':''}">Забрать</button>`}</div></div>`;
+  }).join('');
+  const mine=state.templateClaims.filter(x=>x.template_id===t.id&&x.user_id===state.user?.id);
+  return `<div class="template-panel"><div class="sectionhead"><div><h3>${esc(t.name)}</h3><div class="desc">${esc(t.description||'')}</div><div class="muted small">${rows.length}/32 карточек · Ты забрал(а): ${mine.length}/4</div></div>${state.admin?`<div class="actions"><button data-edit-template="${esc(t.id)}">Изменить</button><button class="danger" data-del-template="${esc(t.id)}">Удалить</button></div>`:''}</div><div class="claim-list">${claimed||'<div class="empty">В этом шаблоне пока нет карточек.</div>'}</div></div>`;
  }).join(''):'<div class="empty">Шаблонов пока нет.</div>';
  $('templatesArea').querySelectorAll('[data-edit-template]').forEach(b=>b.onclick=()=>templateModal(state.templates.find(t=>t.id===b.dataset.editTemplate)));
  $('templatesArea').querySelectorAll('[data-del-template]').forEach(b=>b.onclick=()=>deleteTemplate(b.dataset.delTemplate));
+ $('templatesArea').querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>claimTemplateCard(b.dataset.claim,b.dataset.card,b));
+ $('templatesArea').querySelectorAll('[data-release]').forEach(b=>b.onclick=()=>releaseTemplateCard(b.dataset.release,b.dataset.card,b));
+}
+function myClaimsCount(templateId){return state.templateClaims.filter(x=>x.template_id===templateId&&x.user_id===state.user?.id).length;}
+async function claimTemplateCard(templateId,cardId,button){
+ if(!state.profile?.player_id){alert('Твой аккаунт не привязан к игроку. Попроси администратора привязать его в разделе «Управление».');return;}
+ if(myClaimsCount(templateId)>=4){alert('Можно забрать не больше 4 карточек в одном шаблоне.');return;}
+ button.disabled=true;
+ try{await query('template_claims','insert',{template_id:templateId,card_id:cardId,user_id:state.user.id,player_id:state.profile.player_id});await loadData();}
+ catch(e){alert('Не удалось забрать карточку. Возможно, её уже выбрал другой участник или у тебя уже есть карточка этой категории.\n\n'+fail(e));await loadData();}
+ finally{button.disabled=false;}
+}
+async function releaseTemplateCard(templateId,cardId,button){
+ if(!confirm('Отменить выбор этой карточки?'))return;
+ button.disabled=true;
+ try{await query('template_claims','delete',null,{eq:{template_id:templateId,card_id:cardId,user_id:state.user.id}});await loadData();}
+ catch(e){alert('Не удалось отменить выбор: '+fail(e));}
+ finally{button.disabled=false;}
 }
 function renderAdmin(){
  $('adminCards').innerHTML=state.cards.length?state.cards.map(c=>`<div class="itemrow"><div><b>${esc(c.emoji)} ${esc(c.name)}</b><div class="muted small">${esc(c.type)} · ${esc(c.rarity)}</div></div><div class="actions"><button data-edit-card="${esc(c.id)}">Изменить</button><button class="danger" data-del-card="${esc(c.id)}">Удалить</button></div></div>`).join(''):'<div class="empty">Карточек пока нет.</div>';
@@ -222,12 +286,26 @@ function cardModal(c=null){
 }
 function templateModal(t=null){
  const selected=new Set(t?state.templateCards.filter(x=>x.template_id===t.id).map(x=>x.card_id):[]);
- modal(`<h2>${t?'Изменить шаблон':'Новый шаблон'}</h2><form id="templateForm"><label>Название</label><input id="tName" required maxlength="120" value="${esc(t?.name||'')}"><label>Описание</label><textarea id="tDesc">${esc(t?.description||'')}</textarea><label>Карточки в шаблоне</label><div class="checklist">${state.cards.map(c=>`<label class="checkrow"><input type="checkbox" value="${esc(c.id)}" ${selected.has(c.id)?'checked':''}> ${esc(c.emoji)} ${esc(c.name)}</label>`).join('')||'<span class="muted">Сначала добавь карточки в каталог.</span>'}</div><div class="actions"><button class="primary">Сохранить шаблон</button><button type="button" id="cancelModal">Отмена</button></div></form>`);
- $('cancelModal').onclick=closeModal;$('templateForm').onsubmit=async e=>{e.preventDefault();const ids=[...$('templateForm').querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value);try{let id=t?.id;if(t)await query('templates','update',{name:$('tName').value.trim(),description:$('tDesc').value},{eq:{id}});else{const row=await query('templates','insert',{name:$('tName').value.trim(),description:$('tDesc').value},{single:true});id=row.id;}if(t)await query('template_cards','delete',null,{eq:{template_id:id}});if(ids.length)await query('template_cards','insert',ids.map(card_id=>({template_id:id,card_id})));closeModal();await loadData();}catch(err){alert('Не удалось сохранить шаблон: '+fail(err));}};
+ const categoryOptions=[['','Все категории'],['Warding','Защита'],['Steals','Кражи'],['Utility','Поддержка'],['Hearts','Сердца'],['Toons','Туны'],['Misc','Разное'],['Лимитки','Лимитки']];
+ const rarityOptions=[['','Любая редкость'],['обычная','Обычная'],['редкая','Редкая'],['легендарная','Легендарная']];
+ modal(`<h2>${t?'Изменить шаблон':'Новый шаблон'}</h2><form id="templateForm"><label>Название</label><input id="tName" required maxlength="120" value="${esc(t?.name||'')}"><label>Описание</label><textarea id="tDesc">${esc(t?.description||'')}</textarea><div class="template-picker-head"><div><b>Карточки в шаблоне</b><div class="muted small"><span id="templateCount">${selected.size}</span>/32 выбрано</div></div></div><div class="template-filters"><input id="templateSearch" placeholder="Поиск карточки"><select id="templateCategory">${categoryOptions.map(([v,l])=>`<option value="${esc(v)}">${l}</option>`).join('')}</select><select id="templateRarity">${rarityOptions.map(([v,l])=>`<option value="${esc(v)}">${l}</option>`).join('')}</select></div><div id="templateChecklist" class="checklist"></div><div class="actions"><button class="primary">Сохранить шаблон</button><button type="button" id="cancelModal">Отмена</button></div></form>`);
+ const checklist=$('templateChecklist');
+ function drawChoices(){
+  const term=$('templateSearch').value.trim().toLocaleLowerCase('ru'),cat=$('templateCategory').value,rarity=$('templateRarity').value;
+  const filtered=state.cards.filter(c=>(!term||[c.name,c.russian_description,c.english_description,c.description].filter(Boolean).join(' ').toLocaleLowerCase('ru').includes(term))&&(!cat||c.type===cat)&&(!rarity||c.rarity===rarity));
+  checklist.innerHTML=filtered.map(c=>`<label class="checkrow template-checkrow"><input type="checkbox" value="${esc(c.id)}" ${selected.has(c.id)?'checked':''} ${!selected.has(c.id)&&selected.size>=32?'disabled':''}><span><b>${esc(c.emoji||'🃏')} ${esc(c.name)}</b><small>${esc(c.type)} · ${esc(c.rarity)}</small></span></label>`).join('')||'<span class="muted">По этим критериям карточек нет.</span>';
+  checklist.querySelectorAll('input[type=checkbox]').forEach(ch=>ch.onchange=()=>{
+   if(ch.checked){if(selected.size>=32){ch.checked=false;alert('В одном шаблоне может быть максимум 32 карточки.');return;}selected.add(ch.value);}else selected.delete(ch.value);
+   $('templateCount').textContent=selected.size;drawChoices();
+  });
+ }
+ ['templateSearch','templateCategory','templateRarity'].forEach(id=>$(id).addEventListener(id==='templateSearch'?'input':'change',drawChoices));
+ drawChoices();$('cancelModal').onclick=closeModal;
+ $('templateForm').onsubmit=async e=>{e.preventDefault();const ids=[...selected];if(ids.length>32){alert('В шаблоне максимум 32 карточки.');return;}try{let id=t?.id;if(t)await query('templates','update',{name:$('tName').value.trim(),description:$('tDesc').value},{eq:{id}});else{const row=await query('templates','insert',{name:$('tName').value.trim(),description:$('tDesc').value},{single:true});id=row.id;}if(t){const oldIds=state.templateCards.filter(x=>x.template_id===id).map(x=>x.card_id);const removed=oldIds.filter(cardId=>!ids.includes(cardId));const added=ids.filter(cardId=>!oldIds.includes(cardId));if(removed.length){await query('template_claims','delete',null,{eq:{template_id:id},in:{card_id:removed}});await query('template_cards','delete',null,{eq:{template_id:id},in:{card_id:removed}});}if(added.length)await query('template_cards','insert',added.map(card_id=>({template_id:id,card_id})));}else if(ids.length)await query('template_cards','insert',ids.map(card_id=>({template_id:id,card_id})));closeModal();await loadData();}catch(err){alert('Не удалось сохранить шаблон: '+fail(err));}};
 }
 async function deletePlayer(id){if(!confirm('Удалить игрока? Связанные записи могут быть защищены ограничениями базы.'))return;try{await query('players','delete',null,{eq:{id}});await loadData();}catch(e){alert(fail(e));}}
 async function deleteCard(id){if(!confirm('Удалить карточку? Связанные отметки и шаблоны могут запретить удаление.'))return;try{await query('cards','delete',null,{eq:{id}});await loadData();}catch(e){alert(fail(e));}}
-async function deleteTemplate(id){if(!confirm('Удалить шаблон?'))return;try{await query('template_cards','delete',null,{eq:{template_id:id}});await query('templates','delete',null,{eq:{id}});await loadData();}catch(e){alert(fail(e));}}
+async function deleteTemplate(id){if(!confirm('Удалить шаблон?'))return;try{if(state.claimsReady)await query('template_claims','delete',null,{eq:{template_id:id}});await query('template_cards','delete',null,{eq:{template_id:id}});await query('templates','delete',null,{eq:{id}});await loadData();}catch(e){alert(fail(e));}}
 async function saveProfile(userId){
  const role=document.querySelector(`[data-role="${CSS.escape(userId)}"]`).value;
  const player_id=document.querySelector(`[data-player="${CSS.escape(userId)}"]`).value||null;
