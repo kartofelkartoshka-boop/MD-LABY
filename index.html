@@ -49,6 +49,47 @@ input,textarea,select{width:100%;background:#100d18;border:1px solid var(--line)
 @media(max-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}.grid .card-entry>.card{padding:9px}.grid .card-entry .translation .desc{font-size:13px;line-height:1.42}}
 @media(max-width:380px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .card-entry .translation .desc{font-size:12px}.grid .card-entry .translation{padding-right:5px}.grid .card-entry .translation-ru{padding-left:5px}}
 
+
+/* Статистика каталога и коллекций */
+.catalog-stats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:13px;background:#100d1880}
+.stat-chip{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:#2a203b;color:var(--muted);font-size:12px}
+.stat-chip b{color:var(--text);font-size:15px;font-variant-numeric:tabular-nums}
+.profile-stats{margin:14px 0 18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#211a30,#171220)}
+.profile-stats-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.profile-stats-head h3{margin:0;font-size:16px}
+.profile-stats-total{font-size:13px;color:var(--muted)}
+.profile-stats-total b{font-size:22px;color:var(--text);font-variant-numeric:tabular-nums}
+.profile-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+.profile-stat{padding:9px 10px;border-radius:10px;background:#100d1880;border:1px solid #352a49;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+.profile-stat b{font-size:15px;color:var(--text);font-variant-numeric:tabular-nums}
+.profile-stat-title{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em;margin:12px 0 7px}
+@media(max-width:480px){.catalog-stats{gap:6px;padding:9px}.stat-chip{font-size:11px;padding:5px 8px}.profile-stats{padding:11px}.profile-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Матрица статистики коллекции: категория × редкость */
+.profile-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:11px}
+.profile-matrix{width:100%;min-width:470px;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.profile-matrix th,.profile-matrix td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.profile-matrix thead th{color:#d9c8ff;background:#100d1880;font-weight:700}
+.profile-matrix th:first-child{text-align:left}
+.profile-matrix tbody th{font-weight:550;color:var(--text)}
+.profile-matrix td{color:var(--muted)}
+.profile-matrix .matrix-total,.profile-matrix .matrix-grand-total{font-weight:750;color:var(--text)}
+.profile-matrix .matrix-grand-total th,.profile-matrix .matrix-grand-total td{background:#39245a;border-bottom:0;color:#fff}
+@media(max-width:480px){.profile-matrix{font-size:12px}.profile-matrix th,.profile-matrix td{padding:8px 7px}.profile-stats-head{align-items:flex-start;flex-direction:column;gap:3px}}
+
+
+/* Публичные карточки участников и шапка профиля */
+.player-avatar{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;object-fit:cover;border-radius:50%;border:1px solid #62458b;background:linear-gradient(135deg,#39245a,#211a30);color:#d9c8ff;font-size:20px}
+.avatar-placeholder{display:inline-grid}
+.player-list-row{align-items:center}
+.player-list-main{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.player-list-text{min-width:0;overflow-wrap:anywhere}
+.player-list-bio{font-size:12px;color:var(--muted);margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere}
+.player-profile-identity{display:flex;align-items:center;gap:15px;min-width:0}
+.player-avatar-large{width:88px;height:88px;flex-basis:88px;font-size:30px}
+.player-profile-bio{margin:6px 0 0;color:#c7bad8;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+@media(max-width:560px){.player-list-row{align-items:flex-start;flex-direction:column}.player-list-row>.actions{width:100%;margin-top:2px}.player-profile-identity{align-items:flex-start;gap:11px}.player-avatar-large{width:68px;height:68px;flex-basis:68px}.player-profile-head{gap:12px}}
+
 </style>
 </head>
 <body>
@@ -63,7 +104,7 @@ input,textarea,select{width:100%;background:#100d18;border:1px solid var(--line)
 <main id="appView" class="hidden"><div class="panel"><div class="sectionhead"><div><h2 id="welcome">Каталог</h2><div class="sub" id="playerInfo">Загрузка профиля…</div></div><span class="status" id="syncStatus">Синхронизация каждые 10 секунд</span></div>
 <div id="linkPlayerPanel" class="panel hidden"><h3>Привязка игрока</h3><p class="muted small">Введи одноразовый код, который выдал администратор. После успешной привязки изменить игрока самостоятельно нельзя.</p><form id="linkPlayerForm"><label for="linkCode">Код привязки</label><input id="linkCode" autocomplete="off" minlength="32" maxlength="32" required placeholder="Вставь код из 32 символов"><div class="actions"><button class="primary" type="submit">Привязать игрока</button></div></form><div id="linkPlayerMsg"></div></div>
 <details class="profile-editor" id="profileEditor"><summary>Мой профиль · изменить никнейм, описание и аватарку</summary><div class="profile-editor-body"><div class="profile-avatar-row"><img id="myAvatarPreview" class="profile-avatar hidden" alt="Аватар профиля"><div id="myAvatarPlaceholder" class="profile-avatar-placeholder">✦</div><div class="profile-avatar-controls"><label for="avatarFile">Аватарка (JPEG, PNG или WebP, до 6 МБ)</label><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"><div class="actions"><button type="button" class="primary" id="uploadAvatarBtn">Загрузить аватарку</button><button type="button" class="danger" id="removeAvatarBtn">Убрать аватарку</button></div><div class="small muted" id="avatarMsg"></div></div></div><form id="myProfileForm"><label for="myUsername">Никнейм</label><input id="myUsername" minlength="2" maxlength="24" required><label for="myBio">О себе (до 300 символов)</label><textarea id="myBio" maxlength="300" rows="3" placeholder="Расскажи немного о себе…"></textarea><div class="actions"><button type="submit" class="primary" id="saveMyProfileBtn">Сохранить профиль</button></div><div id="myProfileMsg"></div></form></div></details><div class="tabs" id="tabs"><button class="active" data-tab="catalog">Карточки</button><button data-tab="players">Игроки</button><button data-tab="templates">Шаблоны</button><button data-tab="admin" id="adminTab" class="hidden">Управление</button></div>
-<section id="catalogTab"><div id="catalogMode" class="toggle participantOnly" style="margin:0 0 12px"><button class="active" id="myCardsMode" type="button">Мои карточки</button><button id="allCardsMode" type="button">Весь каталог</button></div><div class="toolbar"><input id="search" placeholder="Поиск по названию и описанию"><select id="category"><option value="">Все категории</option><option value="Warding">Защита</option><option value="Steals">Кражи</option><option value="Utility">Поддержка</option><option value="Hearts">Сердца</option><option value="Toons">Туны</option><option value="Misc">Разное</option><option value="Лимитки">Лимитки</option></select><select id="rarity"><option value="">Любая редкость</option><option value="обычная">Обычная</option><option value="редкая">Редкая</option><option value="легендарная">Легендарная</option></select><div class="toggle"><button class="active" id="tileMode">Плитки</button><button id="listMode">Список</button></div></div><div id="playerPickerWrap" class="hidden" style="max-width:320px;margin-bottom:14px"><label for="playerPicker">Показать владение игрока</label><select id="playerPicker"></select></div><div id="cardsArea" class="grid"></div></section>
+<section id="catalogTab"><div id="catalogMode" class="toggle participantOnly" style="margin:0 0 12px"><button class="active" id="myCardsMode" type="button">Мои карточки</button><button id="allCardsMode" type="button">Весь каталог</button></div><div id="catalogStats" class="catalog-stats"></div><div class="toolbar"><input id="search" placeholder="Поиск по названию и описанию"><select id="category"><option value="">Все категории</option><option value="Warding">Защита</option><option value="Steals">Кражи</option><option value="Utility">Поддержка</option><option value="Hearts">Сердца</option><option value="Toons">Туны</option><option value="Misc">Разное</option><option value="Лимитки">Лимитки</option></select><select id="rarity"><option value="">Любая редкость</option><option value="обычная">Обычная</option><option value="редкая">Редкая</option><option value="легендарная">Легендарная</option></select><div class="toggle"><button class="active" id="tileMode">Плитки</button><button id="listMode">Список</button></div></div><div id="playerPickerWrap" class="hidden" style="max-width:320px;margin-bottom:14px"><label for="playerPicker">Показать владение игрока</label><select id="playerPicker"></select></div><div id="cardsArea" class="grid"></div></section>
 <section id="playersTab" class="hidden"><div class="sectionhead"><h2>Игроки</h2><button class="primary adminOnly hidden" id="addPlayerBtn">＋ Добавить игрока</button></div><div id="playersArea"></div></section>
 <section id="templatesTab" class="hidden"><div class="sectionhead"><h2>Шаблоны карточек</h2><button class="primary adminOnly hidden" id="addTemplateBtn">＋ Создать шаблон</button></div><div id="templatesArea"></div></section>
 <section id="adminTabPanel" class="hidden"><div class="sectionhead"><h2>Управление каталогом</h2><button class="primary" id="addCardBtn">＋ Добавить карточку</button></div><div class="panel"><h3>Карточки</h3><div id="adminCards"></div></div><div class="panel"><h3>Коды привязки игроков</h3><p class="muted small">Выбери свободного игрока. Сайт создаст одноразовый код, действующий 7 дней. Покажи код только нужному участнику: повторно посмотреть его будет нельзя.</p><form id="issueCodeForm"><label for="codePlayerSelect">Свободный игрок</label><select id="codePlayerSelect" required></select><div class="actions"><button class="primary" type="submit">＋ Выдать код</button></div></form><div id="issuedCodeArea"></div></div><div class="panel"><h3>Аккаунты участников</h3><p class="muted small">Здесь можно управлять ролями и при необходимости вручную корректировать привязки существующих профилей.</p><div id="profilesArea"></div></div></section>
@@ -75,7 +116,7 @@ const SUPABASE_URL = 'https://uebjzuagikemfrpjabod.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_LAm0F6Umpg6ZRWm3-RXcmQ_3SBRgCb_';
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $ = id => document.getElementById(id);
-const state = {user:null,profile:null,admin:false,players:[],cards:[],ownership:[],templates:[],templateCards:[],profiles:[],templateClaims:[],claimsReady:false,view:'tiles',catalogMode:'owned',tab:'catalog',selectedPlayer:null,playerProfileId:null,timer:null,busy:false};
+const state = {user:null,profile:null,admin:false,players:[],cards:[],ownership:[],templates:[],templateCards:[],profiles:[],publicProfiles:[],templateClaims:[],claimsReady:false,view:'tiles',catalogMode:'owned',tab:'catalog',selectedPlayer:null,playerProfileId:null,timer:null,busy:false};
 const esc = value => String(value ?? '').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const msg = (target,text,ok=false)=>{$(target).innerHTML=`<div class="${ok?'success':'error'}">${esc(text)}</div>`;};
 const clearMsg = target=>{$(target).textContent='';};
@@ -89,8 +130,9 @@ async function query(table,method='select',payload=null,opts={}){
 async function loadData(){
  if(state.busy)return;state.busy=true;
  try{
-  const [players,cards,ownership,templates,templateCards]=await Promise.all([query('players','select',null,{order:'name'}),query('cards','select',null,{order:'name'}),query('ownership'),query('templates','select',null,{order:'name'}),query('template_cards')]);
-  state.players=players||[];if(state.admin&&!state.selectedPlayer&&state.players.length)state.selectedPlayer=state.players[0].id;state.cards=cards||[];state.ownership=ownership||[];state.templates=templates||[];state.templateCards=templateCards||[];
+  const [players,cards,ownership,templates,templateCards,publicProfiles]=await Promise.all([query('players','select',null,{order:'name'}),query('cards','select',null,{order:'name'}),query('ownership'),query('templates','select',null,{order:'name'}),query('template_cards'),client.rpc('get_public_player_profiles')]);
+  if(publicProfiles.error)throw publicProfiles.error;
+  state.players=players||[];state.publicProfiles=publicProfiles.data||[];if(state.admin&&!state.selectedPlayer&&state.players.length)state.selectedPlayer=state.players[0].id;state.cards=cards||[];state.ownership=ownership||[];state.templates=templates||[];state.templateCards=templateCards||[];
   try{state.templateClaims=await query('template_claims');state.claimsReady=true;}catch(claimErr){state.templateClaims=[];state.claimsReady=false;console.warn('Таблица template_claims ещё не настроена:',claimErr.message);}
   if(state.admin)state.profiles=await query('profiles','select',null,{order:'username'});renderAll();$('syncStatus').textContent='Обновлено: '+new Date().toLocaleTimeString('ru-RU');
  }catch(e){$('syncStatus').textContent='Ошибка обновления: '+fail(e);console.error(e);}finally{state.busy=false;}
@@ -105,7 +147,19 @@ async function loadProfile(user){state.user=user;const profile=await query('prof
 function setTab(tab){state.tab=tab;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));const panels={catalog:'catalogTab',players:'playersTab',templates:'templatesTab',admin:'adminTabPanel'};Object.entries(panels).forEach(([key,id])=>$(id).classList.toggle('hidden',key!==tab));}
 function ownedFor(playerId,cardId){return state.ownership.find(o=>o.player_id===playerId&&o.card_id===cardId&&o.has_card===true);}
 function activePlayer(){return state.admin?state.selectedPlayer:state.profile?.player_id;}
+const CATEGORY_LABELS=[['Warding','Защита'],['Steals','Кражи'],['Utility','Поддержка'],['Hearts','Сердца'],['Toons','Туны'],['Misc','Разное'],['Лимитки','Лимитки']];
+const RARITY_LABELS=[['обычная','Обычная'],['редкая','Редкая'],['легендарная','Легендарная']];
+function normalizedRarity(value){const v=String(value||'').toLocaleLowerCase('ru');return ({common:'обычная',rare:'редкая',legendary:'легендарная'})[v]||v;}
+function renderCatalogStats(){
+ const playerId=activePlayer(),ownedCount=playerId?new Set(state.ownership.filter(o=>o.player_id===playerId&&o.has_card===true).map(o=>o.card_id)).size:0;
+ const chips=[`<span class="stat-chip">Всего в каталоге <b>${state.cards.length}</b></span>`];
+ if(playerId)chips.push(`<span class="stat-chip">В коллекции <b>${ownedCount}</b></span>`);
+ CATEGORY_LABELS.forEach(([key,label])=>{const count=state.cards.filter(c=>c.type===key).length;if(count)chips.push(`<span class="stat-chip">${esc(label)} <b>${count}</b></span>`);});
+ RARITY_LABELS.forEach(([key,label])=>{const count=state.cards.filter(c=>normalizedRarity(c.rarity)===key).length;if(count)chips.push(`<span class="stat-chip">${esc(label)} <b>${count}</b></span>`);});
+ $('catalogStats').innerHTML=chips.join('');
+}
 function renderCatalog(){
+ renderCatalogStats();
  const term=$('search').value.trim().toLocaleLowerCase('ru'),category=$('category').value,rarity=$('rarity').value,playerId=activePlayer();
  let list=state.cards.filter(c=>{const searchable=[c.name,c.description,c.english_description,c.russian_description,c.type].filter(Boolean).join(' ').toLocaleLowerCase('ru');return(!term||searchable.includes(term))&&(!category||c.type===category)&&(!rarity||c.rarity===rarity);});
  if(!state.admin&&state.catalogMode==='owned')list=list.filter(c=>playerId&&ownedFor(playerId,c.id));
@@ -116,19 +170,26 @@ function renderCatalog(){
  area.querySelectorAll('[data-own]').forEach(el=>el.addEventListener('change',()=>toggleOwnership(el.dataset.own,el.checked,el)));$('playerPickerWrap').classList.toggle('hidden',!state.admin);if(state.admin)$('playerPicker').innerHTML=state.players.map(p=>`<option value="${esc(p.id)}" ${p.id===state.selectedPlayer?'selected':''}>${esc(p.name)}</option>`).join('');$('playerInfo').textContent=state.admin?(state.players.find(p=>p.id===playerId)?.name||'Выбери игрока для отметок'):(state.players.find(p=>p.id===playerId)?.name||'Игрок не назначен');
 }
 async function toggleOwnership(cardId,hasCard,control){const playerId=activePlayer();if(!playerId){control.checked=!hasCard;alert('Аккаунт не привязан к игроку.');return;}control.disabled=true;try{const existing=state.ownership.find(o=>o.player_id===playerId&&o.card_id===cardId);if(existing)await query('ownership','update',{has_card:hasCard,updated_at:new Date().toISOString()},{eq:{id:existing.id}});else await query('ownership','insert',{player_id:playerId,card_id:cardId,has_card:hasCard});await loadData();}catch(e){control.checked=!hasCard;alert('Не удалось сохранить отметку: '+fail(e));}finally{control.disabled=false;}}
+function publicProfileFor(playerId){return state.publicProfiles.find(profile=>profile.player_id===playerId)||null;}
+function avatarMarkup(profile,extraClass=''){const path=profile?.avatar_url;return path?`<img class="player-avatar ${extraClass}" src="${esc(avatarPublicUrl(path))}" alt="Аватар участника" loading="lazy">`:`<span class="player-avatar avatar-placeholder ${extraClass}" aria-label="Нет аватарки">✦</span>`;}
 function renderPlayers(){
  if(state.playerProfileId){renderPlayerProfile(state.playerProfileId);return;}
- $('playersArea').innerHTML=state.players.length?state.players.map(p=>`<div class="itemrow"><div style="min-width:0"><b>${esc(p.name)}</b><div class="muted small">${state.ownership.filter(o=>o.player_id===p.id&&o.has_card).length} карточек в коллекции</div></div><div class="actions"><button data-view-player="${esc(p.id)}">Открыть профиль</button>${state.admin?`<button data-edit-player="${esc(p.id)}">Изменить</button><button class="danger" data-del-player="${esc(p.id)}">Удалить</button>`:''}</div></div>`).join(''):'<div class="empty">Игроков пока нет.</div>';
+ $('playersArea').innerHTML=state.players.length?state.players.map(p=>{const profile=publicProfileFor(p.id),count=new Set(state.ownership.filter(o=>o.player_id===p.id&&o.has_card===true).map(o=>o.card_id)).size;return `<div class="itemrow player-list-row"><div class="player-list-main">${avatarMarkup(profile)}<div class="player-list-text"><b>${esc(profile?.username||p.name)}</b><div class="muted small">${count} карточек в коллекции</div>${profile?.bio?`<div class="player-list-bio">${esc(profile.bio)}</div>`:''}</div></div><div class="actions"><button data-view-player="${esc(p.id)}">Открыть профиль</button>${state.admin?`<button data-edit-player="${esc(p.id)}">Изменить</button><button class="danger" data-del-player="${esc(p.id)}">Удалить</button>`:''}</div></div>`;}).join(''):'<div class="empty">Игроков пока нет.</div>';
  $('playersArea').querySelectorAll('[data-view-player]').forEach(b=>b.onclick=()=>{state.playerProfileId=b.dataset.viewPlayer;renderPlayers();});
  $('playersArea').querySelectorAll('[data-edit-player]').forEach(b=>b.onclick=()=>playerModal(state.players.find(p=>p.id===b.dataset.editPlayer)));
  $('playersArea').querySelectorAll('[data-del-player]').forEach(b=>b.onclick=()=>deletePlayer(b.dataset.delPlayer));
 }
 function renderPlayerProfile(playerId){
  const player=state.players.find(p=>p.id===playerId);if(!player){state.playerProfileId=null;renderPlayers();return;}
+ const publicProfile=publicProfileFor(playerId);
  const ownedIds=new Set(state.ownership.filter(o=>o.player_id===playerId&&o.has_card===true).map(o=>o.card_id));
  const cards=state.cards.filter(c=>ownedIds.has(c.id));
+ const completion=state.cards.length?Math.round(cards.length/state.cards.length*100):0;
+ const matrixRows=CATEGORY_LABELS.map(([categoryKey,categoryLabel])=>{const counts=RARITY_LABELS.map(([rarityKey])=>cards.filter(c=>c.type===categoryKey&&normalizedRarity(c.rarity)===rarityKey).length);return {label:categoryLabel,counts,total:counts.reduce((a,b)=>a+b,0)};});
+ const columnTotals=RARITY_LABELS.map((_,i)=>matrixRows.reduce((sum,row)=>sum+row.counts[i],0));
+ const statsHtml=`<div class="profile-stats"><div class="profile-stats-head"><h3>Статистика коллекции</h3><div class="profile-stats-total"><b>${cards.length}</b> / ${state.cards.length} карточек · ${completion}%</div></div><div class="profile-table-wrap"><table class="profile-matrix"><thead><tr><th>Категория</th>${RARITY_LABELS.map(([key,label])=>`<th>${esc(label)}</th>`).join('')}<th>Всего</th></tr></thead><tbody>${matrixRows.map(row=>`<tr><th scope="row">${esc(row.label)}</th>${row.counts.map(count=>`<td>${count}</td>`).join('')}<td class="matrix-total">${row.total}</td></tr>`).join('')}<tr class="matrix-grand-total"><th scope="row">Всего</th>${columnTotals.map(count=>`<td>${count}</td>`).join('')}<td>${cards.length}</td></tr></tbody></table></div></div>`;
  const rarityNames={'обычная':'Обычная','редкая':'Редкая','легендарная':'Легендарная','Common':'Обычная','Rare':'Редкая','Legendary':'Легендарная'},rarityClasses={'обычная':'common','редкая':'rare','легендарная':'legendary','Common':'common','Rare':'rare','Legendary':'legendary'};
- $('playersArea').innerHTML=`<div class="sectionhead"><div><h2>${esc(player.name)}</h2><div class="muted small">Коллекция игрока · ${cards.length} карточек</div></div><button type="button" id="backToPlayers">← К списку игроков</button></div>${cards.length?`<div class="grid">${cards.map(c=>{const en=c.english_description||c.description||'Описание не добавлено.',ru=c.russian_description||'Перевод пока не добавлен.',price=Number(c.price);return `<article class="card-entry"><div class="card"><div class="cardtop"><span class="emoji">${esc(c.emoji||'🃏')}</span><span class="pill rarity ${rarityClasses[c.rarity]||''}">${esc(rarityNames[c.rarity]||c.rarity||'')}</span></div><h3>${esc(c.name)}</h3><div class="pills"><span class="pill category-pill">${esc(c.type)}</span></div><div class="translations"><div class="translation"><span class="language">EN</span><div class="desc">${esc(en)}</div></div><div class="translation translation-ru"><span class="language">RU</span><div class="desc">${esc(ru)}</div></div></div><div class="card-price">${c.price!==null&&c.price!==undefined&&c.price!==''&&Number.isFinite(price)?`${price.toLocaleString('ru-RU')} амброзии`:'Цена не указана'}</div></div></article>`;}).join('')}</div>`:'<div class="empty">У этого игрока пока нет отмеченных карточек.</div>'}`;
+ $('playersArea').innerHTML=`<div class="sectionhead player-profile-head"><div class="player-profile-identity">${avatarMarkup(publicProfile,'player-avatar-large')}<div><h2>${esc(publicProfile?.username||player.name)}</h2><div class="muted small">${esc(player.name)} · Коллекция игрока · ${cards.length} карточек</div>${publicProfile?.bio?`<p class="player-profile-bio">${esc(publicProfile.bio)}</p>`:'<p class="player-profile-bio muted">Описание не добавлено.</p>'}</div></div><button type="button" id="backToPlayers">← К списку игроков</button></div>${statsHtml}${cards.length?`<div class="grid">${cards.map(c=>{const en=c.english_description||c.description||'Описание не добавлено.',ru=c.russian_description||'Перевод пока не добавлен.',price=Number(c.price);return `<article class="card-entry"><div class="card"><div class="cardtop"><span class="emoji">${esc(c.emoji||'🃏')}</span><span class="pill rarity ${rarityClasses[c.rarity]||''}">${esc(rarityNames[c.rarity]||c.rarity||'')}</span></div><h3>${esc(c.name)}</h3><div class="pills"><span class="pill category-pill">${esc(c.type)}</span></div><div class="translations"><div class="translation"><span class="language">EN</span><div class="desc">${esc(en)}</div></div><div class="translation translation-ru"><span class="language">RU</span><div class="desc">${esc(ru)}</div></div></div><div class="card-price">${c.price!==null&&c.price!==undefined&&c.price!==''&&Number.isFinite(price)?`${price.toLocaleString('ru-RU')} амброзии`:'Цена не указана'}</div></div></article>`;}).join('')}</div>`:'<div class="empty">У этого игрока пока нет отмеченных карточек.</div>'}`;
  $('backToPlayers').onclick=()=>{state.playerProfileId=null;renderPlayers();};
 }
 function myClaims(){return state.templateClaims.filter(x=>x.user_id===state.user?.id);}
