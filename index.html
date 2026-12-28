@@ -13,6 +13,26 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid
 input,textarea,select{width:100%;background:#100d18;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 12px;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--purple)}textarea{min-height:90px;resize:vertical}label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}
 .wrap{max-width:1180px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#9c6bff,#4d2a88);display:grid;place-items:center;font-size:23px;box-shadow:var(--shadow)}h1{font-size:22px;margin:0;letter-spacing:.04em}.sub{color:var(--muted);font-size:13px}.userbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.panel{background:#191424eF;border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}.hidden{display:none!important}.auth{max-width:420px;margin:8vh auto}.auth h2{margin:0 0 5px}.muted{color:var(--muted)}.error{color:#ff9aaa;background:#401d2b;padding:10px 12px;border-radius:10px;margin-top:12px}.success{color:#9df0bd;background:#173728;padding:10px 12px;border-radius:10px;margin-top:12px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button.active,.toggle button.active{background:#39245a;border-color:var(--purple);color:#fff}.toolbar{display:grid;grid-template-columns:minmax(180px,1fr) 180px 180px auto;gap:10px;margin-bottom:14px}.toggle{display:flex;gap:5px}.toggle button{white-space:nowrap}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 14px}.sectionhead h2{font-size:19px;margin:0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.card{background:linear-gradient(155deg,#211a30,#171220);border:1px solid var(--line);border-radius:15px;padding:15px;min-width:0}.cardtop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.emoji{font-size:27px}.card h3{margin:8px 0 5px;font-size:16px;overflow-wrap:anywhere}.desc{color:var(--muted);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.pills{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.pill{font-size:11px;color:#d9c8ff;background:#392650;border:1px solid #553a75;border-radius:30px;padding:3px 8px}.owned{display:flex;align-items:center;gap:8px;margin-top:12px;color:#c9b9e2;font-size:13px}.owned input{width:18px;height:18px;accent-color:var(--purple)}.list{display:flex;flex-direction:column;gap:7px}.list .card{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 13px}.list .card h3{margin:0}.list .card .pills{margin:4px 0}.list .card .owned{margin:0;white-space:nowrap}.list .desc{display:none}.empty{padding:35px 15px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.formgrid .full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.itemrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.itemrow:last-child{border-bottom:0}.small{font-size:12px}.modalback{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:15px;z-index:5}.modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}.modal h2{margin:0 0 10px}.checklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:7px;max-height:230px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:10px}.checkrow{display:flex;align-items:center;gap:7px;font-size:13px}.checkrow input{width:16px}.foot{color:var(--muted);font-size:12px;text-align:center;margin:24px 0}.status{font-size:12px;color:var(--muted)}@media(max-width:700px){.wrap{padding:14px}.top{align-items:flex-start;flex-direction:column}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px}.card{padding:12px}.list .card{grid-template-columns:32px minmax(0,1fr);}.list .card .owned{grid-column:2}.formgrid{grid-template-columns:1fr}.formgrid .full{grid-column:auto}.sectionhead{align-items:flex-start;flex-direction:column}}
+
+.card-entry{min-width:0}
+.translations{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:10px;min-width:0}
+.translation{min-width:0;padding-right:10px}
+.translation-ru{border-left:1px solid var(--line);padding-left:10px;padding-right:0}
+.language{display:block;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.08em;margin-bottom:5px}
+.translation .desc{font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;display:block}
+.card-price{text-align:center;color:#fff;font-size:13px;font-weight:700;padding:10px 4px 0}
+.rarity.common{color:#70d69b;background:#183a2a;border-color:#326b4b}
+.rarity.rare{color:#65aaff;background:#172d4a;border-color:#315c91}
+.rarity.legendary{color:#ffad55;background:#482d17;border-color:#875326}
+.category-pill{white-space:normal;overflow-wrap:anywhere}
+.pills .pill{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.list .card-entry .card{display:block}
+.list .card-entry .card h3{margin:7px 0 4px}
+.list .card-entry .translations{margin-top:7px}
+.list .card-entry .owned{margin-top:10px;white-space:normal}
+.list .card-entry .cardtop{justify-content:flex-start;align-items:center}
+@media(max-width:480px){.translations{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.translation{padding-right:7px}.translation-ru{padding-left:7px;padding-right:0}.translation .desc{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -39,7 +59,7 @@ input,textarea,select{width:100%;background:#100d18;border:1px solid var(--line)
   <section id="catalogTab">
    <div class="toolbar">
     <input id="search" placeholder="Поиск по названию и описанию">
-    <select id="category"><option value="">Все категории</option><option value="Wards">Защита</option><option value="Twisted">Твистеды</option><option value="Utility">Поддержка</option><option value="Hearts">Сердца</option><option value="Toons">Туны</option><option value="Misc">Разное</option></select>
+    <select id="category"><option value="">Все категории</option><option value="Warding">Защита</option><option value="Steals">Кражи</option><option value="Utility">Поддержка</option><option value="Hearts">Сердца</option><option value="Toons">Туны</option><option value="Misc">Разное</option><option value="Лимитки">Лимитки</option></select>
     <select id="rarity"><option value="">Любая редкость</option><option value="обычная">Обычная</option><option value="редкая">Редкая</option><option value="легендарная">Легендарная</option></select>
     <div class="toggle"><button class="active" id="tileMode">Плитки</button><button id="listMode">Список</button></div>
    </div>
@@ -128,12 +148,20 @@ function renderCatalog(){
  const term=$('search').value.trim().toLocaleLowerCase('ru');
  const category=$('category').value, rarity=$('rarity').value;
  const playerId=activePlayer();
- const list=state.cards.filter(c=>(!term||(c.name+' '+c.description).toLocaleLowerCase('ru').includes(term))&&(!category||c.type===category)&&(!rarity||c.rarity===rarity));
+ const list=state.cards.filter(c=>{
+  const searchable=[c.name,c.description,c.english_description,c.russian_description,c.type].filter(Boolean).join(' ').toLocaleLowerCase('ru');
+  return (!term||searchable.includes(term))&&(!category||c.type===category)&&(!rarity||c.rarity===rarity);
+ });
  const area=$('cardsArea'); area.className=state.view==='tiles'?'grid':'list';
  if(!list.length){area.innerHTML='<div class="empty">Карточек пока нет или ничего не найдено.</div>';return;}
+ const rarityNames={'обычная':'Обычная','редкая':'Редкая','легендарная':'Легендарная','Common':'Обычная','Rare':'Редкая','Legendary':'Легендарная'};
+ const rarityClasses={'обычная':'common','редкая':'rare','легендарная':'legendary','Common':'common','Rare':'rare','Legendary':'legendary'};
  area.innerHTML=list.map(c=>{
   const own=playerId?ownedFor(playerId,c.id):false;
-  return `<article class="card"><div class="cardtop"><span class="emoji">${esc(c.emoji||'🃏')}</span><span class="pill">${esc(c.rarity)}</span></div><div><h3>${esc(c.name)}</h3><div class="desc">${esc(c.description)}</div><div class="pills"><span class="pill">${esc(c.type)}</span></div></div><label class="owned"><input type="checkbox" data-own="${esc(c.id)}" ${own?'checked':''} ${(!playerId?'disabled':'')}> Есть у игрока</label></article>`;
+  const en=c.english_description||c.description||'Описание не добавлено.';
+  const ru=c.russian_description||'Перевод пока не добавлен.';
+  const price=Number(c.price);
+  return `<article class="card-entry"><div class="card"><div class="cardtop"><span class="emoji">${esc(c.emoji||'🃏')}</span><span class="pill rarity ${rarityClasses[c.rarity]||''}">${esc(rarityNames[c.rarity]||c.rarity||'')}</span></div><h3>${esc(c.name)}</h3><div class="pills"><span class="pill category-pill">${esc(c.type)}</span></div><div class="translations"><div class="translation"><span class="language">EN</span><div class="desc">${esc(en)}</div></div><div class="translation translation-ru"><span class="language">RU</span><div class="desc">${esc(ru)}</div></div></div><div class="card-price">${c.price!==null&&c.price!==undefined&&c.price!==''&&Number.isFinite(price)?`${price.toLocaleString('ru-RU')} амброзии`:'Цена не указана'}</div><label class="owned"><input type="checkbox" data-own="${esc(c.id)}" ${own?'checked':''} ${(!playerId?'disabled':'')}> Есть у игрока</label></div></article>`;
  }).join('');
  area.querySelectorAll('[data-own]').forEach(el=>el.addEventListener('change',()=>toggleOwnership(el.dataset.own,el.checked,el)));
  $('playerPickerWrap').classList.toggle('hidden',!state.admin);
@@ -180,8 +208,17 @@ function playerModal(p=null){
  $('cancelModal').onclick=closeModal;$('playerForm').onsubmit=async e=>{e.preventDefault();try{const name=$('playerName').value.trim();if(p)await query('players','update',{name},{eq:{id:p.id}});else await query('players','insert',{name});closeModal();await loadData();}catch(err){alert(fail(err));}};
 }
 function cardModal(c=null){
- modal(`<h2>${c?'Изменить карточку':'Новая карточка'}</h2><form id="cardForm"><div class="formgrid"><div><label>Название</label><input id="cName" required maxlength="120" value="${esc(c?.name||'')}"></div><div><label>Эмодзи</label><input id="cEmoji" maxlength="12" value="${esc(c?.emoji||'🃏')}"></div><div><label>Категория</label><select id="cType">${[['Wards','Защита'],['Twisted','Твистеды'],['Utility','Поддержка'],['Hearts','Сердца'],['Toons','Туны'],['Misc','Разное']].map(([value,label])=>`<option value="${value}" ${c?.type===value?'selected':''}>${label}</option>`).join('')}</select></div><div><label>Редкость</label><select id="cRarity">${['обычная','редкая','легендарная'].map(x=>`<option ${c?.rarity===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="full"><label>Описание</label><textarea id="cDesc">${esc(c?.description||'')}</textarea></div></div><div class="actions"><button class="primary">Сохранить</button><button type="button" id="cancelModal">Отмена</button></div></form>`);
- $('cancelModal').onclick=closeModal;$('cardForm').onsubmit=async e=>{e.preventDefault();const data={name:$('cName').value.trim(),emoji:$('cEmoji').value.trim()||'🃏',type:$('cType').value,rarity:$('cRarity').value,description:$('cDesc').value};try{if(c)await query('cards','update',data,{eq:{id:c.id}});else await query('cards','insert',data);closeModal();await loadData();}catch(err){alert('Не удалось сохранить карточку: '+fail(err));}};
+ const categories=[['Warding','Защита'],['Steals','Кражи'],['Utility','Поддержка'],['Hearts','Сердца'],['Toons','Туны'],['Misc','Разное'],['Лимитки','Лимитки']];
+ const english=c?.english_description??c?.description??'', russian=c?.russian_description??'';
+ modal(`<h2>${c?'Изменить карточку':'Новая карточка'}</h2><form id="cardForm"><div class="formgrid"><div><label>Название</label><input id="cName" required maxlength="120" value="${esc(c?.name||'')}"></div><div><label>Эмодзи</label><input id="cEmoji" maxlength="12" value="${esc(c?.emoji||'🃏')}"></div><div><label>Категория</label><select id="cType">${categories.map(([value,label])=>`<option value="${esc(value)}" ${c?.type===value?'selected':''}>${label}</option>`).join('')}</select></div><div><label>Редкость</label><select id="cRarity">${['обычная','редкая','легендарная'].map(x=>`<option value="${x}" ${c?.rarity===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Цена (амброзия)</label><input id="cPrice" type="number" min="0" step="1" value="${c?.price??''}" placeholder="Например, 500"></div><div class="full"><label>Описание на английском</label><textarea id="cEnglish">${esc(english)}</textarea></div><div class="full"><label>Описание на русском</label><textarea id="cRussian">${esc(russian)}</textarea></div></div><div class="actions"><button class="primary">Сохранить</button><button type="button" id="cancelModal">Отмена</button></div></form>`);
+ $('cancelModal').onclick=closeModal;
+ $('cardForm').onsubmit=async e=>{
+  e.preventDefault();
+  const en=$('cEnglish').value, ru=$('cRussian').value, rawPrice=$('cPrice').value.trim();
+  const data={name:$('cName').value.trim(),emoji:$('cEmoji').value.trim()||'🃏',type:$('cType').value,rarity:$('cRarity').value,description:en,english_description:en,russian_description:ru,price:rawPrice===''?null:Number(rawPrice)};
+  try{if(c)await query('cards','update',data,{eq:{id:c.id}});else await query('cards','insert',data);closeModal();await loadData();}
+  catch(err){alert('Не удалось сохранить карточку: '+fail(err));}
+ };
 }
 function templateModal(t=null){
  const selected=new Set(t?state.templateCards.filter(x=>x.template_id===t.id).map(x=>x.card_id):[]);
