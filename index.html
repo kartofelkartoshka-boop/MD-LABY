@@ -65,6 +65,50 @@ input,textarea,select{width:100%;background:#100d18;border:1px solid var(--line)
 .template-checkrow small{display:block;color:var(--muted);font-size:11px}
 @media(max-width:700px){.template-filters{grid-template-columns:1fr 1fr}.template-filters input{grid-column:1/-1}.claim-row{align-items:flex-start;flex-direction:column}.claim-action{justify-content:flex-start}.list .card-entry .translation .desc{font-size:14px}}
 
+
+/* Режим «Список»: увеличенный и более удобный для чтения текст */
+.list .card-entry>.card{
+  padding:18px 22px;
+}
+.list .card-entry .card h3{
+  font-size:20px;
+  line-height:1.35;
+}
+.list .card-entry .translation .desc{
+  font-size:16px;
+  line-height:1.7;
+}
+.list .card-entry .language{
+  font-size:12px;
+  margin-bottom:6px;
+}
+.list .card-entry .card-price{
+  font-size:16px;
+}
+.list .card-entry .owned{
+  font-size:15px;
+}
+@media(max-width:560px){
+  .list .card-entry>.card{
+    padding:15px;
+  }
+  .list .card-entry .translations{
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+  .list .card-entry .translation{
+    padding:0;
+  }
+  .list .card-entry .translation-ru{
+    border-left:0;
+    border-top:1px solid var(--line);
+    padding:10px 0 0;
+  }
+  .list .card-entry .translation .desc{
+    font-size:15px;
+    line-height:1.65;
+  }
+}
 </style>
 </head>
 <body>
